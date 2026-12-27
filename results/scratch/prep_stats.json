@@ -1,0 +1,25 @@
+{
+  "source": "data/iitb/train.jsonl",
+  "held_out_files": [
+    "data/iitb/test.jsonl",
+    "data/iitb/validation.jsonl"
+  ],
+  "held_out_cases": "stress_tests",
+  "held_out_sentences": 6180,
+  "rules": {
+    "max_words": 80,
+    "max_length_ratio": 3.0,
+    "min_hindi_devanagari": 0.5,
+    "max_english_devanagari": 0.1
+  },
+  "counts": {
+    "dropped_duplicate": 229425,
+    "dropped_english_has_devanagari": 522,
+    "dropped_hindi_not_devanagari": 35505,
+    "dropped_length_ratio": 22602,
+    "dropped_overlaps_evaluation": 4,
+    "dropped_too_long": 15890,
+    "input": 1652981,
+    "kept": 1349033
+  }
+}

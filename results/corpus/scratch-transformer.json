@@ -1,0 +1,78 @@
+{
+  "label": "scratch-transformer",
+  "schema": 1,
+  "kind": "corpus",
+  "system": "scratch-transformer",
+  "config": {
+    "system": "scratch-transformer",
+    "weights_sha256": "4a0f778755e4ae16",
+    "step": 28000,
+    "decoding": {
+      "strategy": "greedy",
+      "max_new_tokens": 256,
+      "num_beams": 1
+    },
+    "max_input_tokens": 256,
+    "device": "cuda",
+    "dtype": "float32"
+  },
+  "data": {
+    "dataset": "iitb-test",
+    "sentences": 500,
+    "limit": 500,
+    "sample_seed": 42,
+    "fingerprint": "683709d959c4e8dc"
+  },
+  "metrics": {
+    "bleu": {
+      "score": 16.370331870687004,
+      "ci_low": 15.20164614469012,
+      "ci_high": 17.711652577489087
+    },
+    "chrf": {
+      "score": 44.1858863536808,
+      "ci_low": 43.07440815296871,
+      "ci_high": 45.31786742140604
+    },
+    "chrf++": {
+      "score": 41.97518612492293,
+      "ci_low": 40.855982742674,
+      "ci_high": 43.10101138545886
+    }
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 42,
+    "confidence": 0.95
+  },
+  "signatures": {
+    "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0",
+    "chrf++": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+  },
+  "meta": {
+    "hindimt_version": "0.1.0",
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "packages": {
+      "pyyaml": "6.0.3",
+      "sacrebleu": "2.6.0",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "sentencepiece": "0.2.2"
+    },
+    "created_utc": "2026-12-26T02:15:07+00:00",
+    "batch_size": 16,
+    "translated_sentences": 500,
+    "translation_seconds": 6.823,
+    "sentences_per_second": 73.28,
+    "num_parameters": 60524544,
+    "truncated_inputs": 0,
+    "capped_outputs": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 500
+    },
+    "elapsed_seconds": 6.836
+  }
+}
