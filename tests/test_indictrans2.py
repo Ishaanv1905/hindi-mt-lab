@@ -1,5 +1,6 @@
 """IndicTrans2 wrapper tests. No model or toolkit is needed: fakes stand in for both."""
 
+import importlib.metadata
 import sys
 
 import pytest
@@ -118,6 +119,7 @@ def test_translate_runs_the_processor_around_the_model():
     assert system.processor.calls == [("pre", "eng_Latn", "hin_Deva"), ("post", "hin_Deva")]
     kwargs = system.model.kwargs
     assert "forced_bos_token_id" not in kwargs  # the target tag is in the input instead
+    assert kwargs["use_cache"] is False  # the checkpoint's code predates Cache objects
     assert kwargs["num_beams"] == 1 and kwargs["do_sample"] is False
     assert kwargs["max_new_tokens"] == 8
     assert system.num_parameters == 211_000_000
@@ -137,8 +139,24 @@ def test_empty_batch():
     assert system.processor.calls == []
 
 
+def fake_version(transformers):
+    def version(package):
+        if package == "transformers":
+            return transformers
+        raise importlib.metadata.PackageNotFoundError(package)
+
+    return version
+
+
+def test_transformers_5_is_a_clear_error(monkeypatch, capsys):
+    monkeypatch.setattr(importlib.metadata, "version", fake_version("5.1.0"))
+    assert main(["translate", "-s", "indictrans2-200m", "Hello"]) == 2
+    assert "needs transformers 4.x (found 5.1.0)" in capsys.readouterr().err
+
+
 def test_missing_toolkit_is_a_clear_error(monkeypatch, capsys):
+    monkeypatch.setattr(importlib.metadata, "version", fake_version("4.57.6"))
     monkeypatch.setitem(sys.modules, "IndicTransToolkit", None)
     monkeypatch.setitem(sys.modules, "IndicTransToolkit.processor", None)
     assert main(["translate", "-s", "indictrans2-200m", "Hello"]) == 2
-    assert "IndicTransToolkit" in capsys.readouterr().err
+    assert "needs IndicTransToolkit" in capsys.readouterr().err

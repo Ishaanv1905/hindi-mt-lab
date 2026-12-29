@@ -10,6 +10,12 @@ post-processed in turn.
 IndicTransToolkit supports Linux and macOS only, so on Windows these systems need WSL, Kaggle or
 Colab. The model and tokenizer code ships with the checkpoint (``trust_remote_code``); it is
 pinned to a fixed commit so it cannot change under the published results.
+
+Both the checkpoint's code and the toolkit predate transformers 5 (they import
+``transformers.onnx`` and ``transformers.tokenization_utils.PreTrainedTokenizerBase``, both
+removed), so these systems need transformers 4.x: the ``indictrans`` extra installs it. The
+checkpoint's code also expects the old tuple key/value cache, so generation runs without the
+cache; that is slower but gives the same output.
 """
 
 from __future__ import annotations
@@ -35,10 +41,7 @@ PINNED_REVISIONS = {
     "ai4bharat/indictrans2-en-indic-dist-200M": "2cfd0a20057756d756bf3e53528f492afc52f91a",
     "ai4bharat/indictrans2-en-indic-1B": "89cd0007fd7b9e0693a2fd4404d187e07dac79fd",
 }
-TOOLKIT_HINT = (
-    "IndicTrans2 needs IndicTransToolkit, which supports Linux and macOS only: "
-    'pip install -e ".[models,indictrans]" (on Windows, use WSL, Kaggle or Colab)'
-)
+INSTALL_HINT = 'pip install -e ".[models,indictrans]" (Linux or macOS; on Windows use WSL)'
 
 
 class IndicTrans2Translator:
@@ -97,7 +100,9 @@ class IndicTrans2Translator:
             return_attention_mask=True,
         ).to(self.device)
         with torch.inference_mode():
-            generated = self.model.generate(**batch, **self.decoding.generate_kwargs())
+            generated = self.model.generate(
+                **batch, use_cache=False, **self.decoding.generate_kwargs()
+            )
         pad_id = self.tokenizer.pad_token_id
         for row in generated:
             produced = int((row != pad_id).sum()) - 1  # minus the decoder start token
@@ -114,13 +119,18 @@ class IndicTrans2Translator:
 
 
 def _processor() -> tuple[Any, str | None]:
-    """A fresh ``IndicProcessor`` and the toolkit's version, or a clear error without it."""
+    """A fresh ``IndicProcessor`` and the toolkit's version, or a clear error without them."""
     from importlib.metadata import PackageNotFoundError, version
 
+    transformers_version = version("transformers")
+    if int(transformers_version.split(".")[0]) >= 5:
+        raise ImportError(
+            f"IndicTrans2 needs transformers 4.x (found {transformers_version}): {INSTALL_HINT}"
+        )
     try:
         from IndicTransToolkit.processor import IndicProcessor
     except ImportError as exc:
-        raise ImportError(TOOLKIT_HINT) from exc
+        raise ImportError(f"IndicTrans2 needs IndicTransToolkit ({exc}): {INSTALL_HINT}") from exc
     try:
         toolkit_version = version("indictranstoolkit")
     except PackageNotFoundError:

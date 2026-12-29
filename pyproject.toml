@@ -30,8 +30,9 @@ models = [
     "safetensors>=0.4",
     "huggingface_hub>=0.23",
 ]
-# IndicTransToolkit has no Windows support (use WSL, Kaggle or Colab there).
-indictrans = ["indictranstoolkit>=1.1; platform_system != 'Windows'"]
+# IndicTransToolkit has no Windows support (use WSL, Kaggle or Colab there), and it and the
+# IndicTrans2 checkpoints' own code need transformers 4.x.
+indictrans = ["indictranstoolkit>=1.1; platform_system != 'Windows'", "transformers>=4.56,<5"]
 demo = ["gradio>=6,<7"]
 dev = ["pytest>=8", "ruff>=0.8", "matplotlib>=3.7"]
 
