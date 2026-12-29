@@ -1,11 +1,13 @@
-"""Deploy the Gradio demo to a Hugging Face Space.
+"""Deploy the Gradio demo to a Hugging Face ZeroGPU Space.
 
 Usage (after ``hf auth login`` with a write token, and after pushing the commit to GitHub):
     python scripts/deploy_space.py --space your-username/hindi-mt-stress-test
 
-The Space gets ``app/app.py`` as ``app.py``, a Space README, the stress cases and the saved
-stress results. Its ``requirements.txt`` installs this package from GitHub at the current commit,
-so the Space runs exactly the code that is checked out here.
+The Space runs on ZeroGPU: free accounts (verified email, older than 30 days) can host two
+ZeroGPU Spaces, while Gradio Spaces on plain CPU need a paid plan. The Space gets ``app/app.py``
+as ``app.py``, a Space README, the stress cases and the saved stress results. Its
+``requirements.txt`` installs this package from GitHub at the current commit, so the Space runs
+exactly the code that is checked out here.
 """
 
 from __future__ import annotations
@@ -34,12 +36,19 @@ short_description: Where do English→Hindi translation systems fail?
 ---
 
 Demo for [hindi-mt-stress-test]({repo}) at commit `{commit}`: translate with the
-from-scratch Transformer and NLLB-200 side by side, and browse every system's saved stress-test
-outputs.
+from-scratch Transformer, NLLB-200 and Gemma 3 side by side, and browse every system's saved
+stress-test outputs.
+
+Gemma 3 is a gated model: add a Space secret `HF_TOKEN` (a read token from an account that has
+accepted its licence) for it to load.
 """
 
-REQUIREMENTS = """--extra-index-url https://download.pytorch.org/whl/cpu
-torch
+ZEROGPU = "zero-a10g"  # the hardware name of ZeroGPU
+
+# ZeroGPU supports a fixed list of PyTorch versions; 2.11.0 is on it and is what the Kaggle runs
+# used.
+REQUIREMENTS = """torch==2.11.0
+spaces
 hindimt[models] @ git+{repo}@{commit}
 """
 
@@ -77,7 +86,16 @@ def main() -> None:
 
     commit = current_commit()
     api = HfApi()
-    api.create_repo(args.space, repo_type="space", space_sdk="gradio", exist_ok=True)
+    api.create_repo(
+        args.space,
+        repo_type="space",
+        space_sdk="gradio",
+        space_hardware=ZEROGPU,
+        exist_ok=True,
+    )
+    # create_repo leaves an existing Space's hardware alone, so move it to ZeroGPU here.
+    if api.get_space_runtime(args.space).requested_hardware != ZEROGPU:
+        api.request_space_hardware(args.space, ZEROGPU)
     with tempfile.TemporaryDirectory() as tmp:
         stage(Path(tmp), commit)
         api.upload_folder(
@@ -88,6 +106,7 @@ def main() -> None:
             delete_patterns=["results/**", "stress_tests/**"],
         )
     print(f"deployed {commit[:8]} to https://huggingface.co/spaces/{args.space}")
+    print("Gemma 3 is gated: add a read token as the Space secret HF_TOKEN for it to load.")
 
 
 if __name__ == "__main__":

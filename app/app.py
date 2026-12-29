@@ -1,17 +1,32 @@
-"""Gradio demo: translate with two systems side by side, and browse the stress-test results.
+"""Gradio demo: translate with several systems side by side, and browse the stress-test results.
 
-Run locally:   pip install -e ".[models,demo]"  then  python app/app.py
-On a Space:    deployed by scripts/deploy_space.py (this file becomes the Space's app.py).
+Run locally:   pip install -e ".[models,demo]"  then  python app/app.py   (CPU, two systems)
+On a Space:    deployed by scripts/deploy_space.py to a ZeroGPU Space (GPU, four systems).
+
+On ZeroGPU, models are placed on ``cuda`` when the module loads (PyTorch runs in an emulation
+mode there) and a real GPU is attached only while a ``@spaces.GPU`` function runs.
 """
 
 from __future__ import annotations
 
+import os
 import threading
 from pathlib import Path
 
 import gradio as gr
 
-from hindimt.demo import MAX_INPUT_CHARS, SCRATCH_REPO, ModelPool, StressExplorer
+from hindimt.demo import MAX_INPUT_CHARS, SCRATCH_REPO, ModelPool, StressExplorer, demo_systems
+
+ZEROGPU = os.environ.get("SPACES_ZERO_GPU", "").lower() in {"1", "true"}
+if ZEROGPU:
+    import spaces
+
+    gpu = spaces.GPU(duration=60)
+else:
+
+    def gpu(fn):
+        return fn
+
 
 HERE = Path(__file__).resolve().parent
 # In the repository the data sits one level up; on the Space it sits next to this file.
@@ -27,10 +42,13 @@ EXAMPLES = [
     "The ticket costs ₹2,500 and the train leaves at 7:45 am.",
 ]
 
-pool = ModelPool()
+pool = ModelPool(demo_systems("cuda" if ZEROGPU else "cpu"))
+if ZEROGPU:
+    pool.warm_up()  # ZeroGPU needs the models on cuda at import time
 explorer = StressExplorer.load(ROOT / "results" / "stress", ROOT / "stress_tests")
 
 
+@gpu
 def translate(text: str, labels: list[str]) -> list[list[str]]:
     if not labels:
         raise gr.Error("Choose at least one system.")
@@ -61,10 +79,9 @@ with gr.Blocks(title="English→Hindi MT stress test") as demo:
 
     with gr.Tab("Translate"):
         gr.Markdown(
-            "These run on a free CPU, so each model loads on first use (up to a minute) and "
-            "translates in a few seconds. The LLMs and IndicTrans2 can't run here: see their "
-            "saved outputs in the *Stress tests* tab. Decoding is greedy for every system, as "
-            "in the results."
+            "Decoding is greedy for every system, as in the results. Systems not listed here "
+            "(the other LLMs and IndicTrans2) appear with their saved outputs in the *Stress "
+            "tests* tab."
         )
         text = gr.Textbox(
             label="English",
@@ -124,5 +141,6 @@ with gr.Blocks(title="English→Hindi MT stress test") as demo:
         )
 
 if __name__ == "__main__":
-    threading.Thread(target=pool.warm_up, daemon=True).start()
+    if not ZEROGPU:
+        threading.Thread(target=pool.warm_up, daemon=True).start()
     demo.queue(default_concurrency_limit=1).launch()
