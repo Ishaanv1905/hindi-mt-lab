@@ -7,7 +7,9 @@ from hindimt.report import (
     README_END,
     README_START,
     _params,
+    display_name,
     gender_breakdown,
+    is_main,
     write_report,
 )
 from hindimt.suite import build_results, load_cases, run_suite
@@ -43,13 +45,14 @@ def test_gender_breakdown_counts_swaps_by_direction(results_dir):
 def test_report_writes_summary_and_charts(results_dir):
     written = write_report(results_dir)
     names = {p.name for p in written}
-    assert names == {"summary.md", "stress_heatmap.png", "gender_bias.png"}
+    assert names == {"summary.md", "overview.png", "stress_heatmap.png", "gender_bias.png"}
     summary = (results_dir / "summary.md").read_text(encoding="utf-8")
-    assert "`careful` | 100% (3/3)" in summary
-    assert "`biased` | 67% (2/3) | 0% (0/1)" in summary
-    assert "No corpus results yet." in summary
-    assert "](plots/stress_heatmap.png)" in summary
-    assert (results_dir / "plots" / "stress_heatmap.png").read_bytes()[:4] == b"\x89PNG"
+    assert "| careful | 3 of 3 (100%) | 1 of 1 (100%) | – | – |" in summary
+    assert "| biased | 2 of 3 (67%) | 0 of 1 (0%) | – | – |" in summary
+    assert "No benchmark results yet." in summary
+    for chart in ("overview.png", "stress_heatmap.png", "gender_bias.png"):
+        assert f"](plots/{chart})" in summary
+        assert (results_dir / "plots" / chart).read_bytes()[:4] == b"\x89PNG"
 
 
 def test_report_is_deterministic(results_dir):
@@ -76,7 +79,9 @@ def test_update_readme_replaces_only_the_marked_section(results_dir, tmp_path):
     assert text.startswith("# Title\n\n" + README_START)
     assert "old" not in text
     assert text.endswith(README_END + "\n\n## After\n")
-    assert "](results/plots/stress_heatmap.png)" in text
+    assert "](results/plots/overview.png)" in text
+    assert "](results/summary.md)" in text
+    assert "| **careful** | – | 3 of 3 (100%) | – |" in text
 
 
 def test_update_readme_needs_markers(results_dir, tmp_path):
@@ -89,7 +94,7 @@ def test_update_readme_needs_markers(results_dir, tmp_path):
 def test_empty_results_dir(tmp_path):
     write_report(tmp_path)
     summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
-    assert "No stress-suite results yet." in summary
+    assert "No results yet." in summary
 
 
 @pytest.mark.parametrize(
@@ -104,3 +109,24 @@ def test_empty_results_dir(tmp_path):
 )
 def test_params_formatting(n, expected):
     assert _params(n) == expected
+
+
+def _run(system, prompt=None, decoding=None, label=None):
+    config = {"prompt": prompt, "decoding": decoding or {"strategy": "greedy"}}
+    return {"system": system, "label": label, "config": config}
+
+
+def test_runs_are_named_for_readers():
+    assert display_name(_run("nllb-1.3b")) == "NLLB-200 1.3B"
+    assert display_name(_run("gemma3-1b", "basic")) == "Gemma 3 1B"
+    assert display_name(_run("gemma3-1b", "guided")) == "Gemma 3 1B, guided prompt"
+    sampled = _run("qwen2.5-1.5b", "basic", {"strategy": "sample", "temperature": 0.7})
+    assert display_name(sampled) == "Qwen2.5 1.5B, temperature 0.7"
+    assert display_name(_run("unknown", label="my-run")) == "my-run"
+
+
+def test_main_runs_are_greedy_with_the_basic_prompt():
+    assert is_main(_run("nllb-600m"))
+    assert is_main(_run("gemma3-1b", "basic"))
+    assert not is_main(_run("gemma3-1b", "guided"))
+    assert not is_main(_run("qwen2.5-1.5b", "basic", {"strategy": "sample", "temperature": 1}))
