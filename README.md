@@ -3,10 +3,15 @@
 [![CI](https://github.com/Ishaanv1905/hindi-mt-stress-test/actions/workflows/ci.yml/badge.svg)](https://github.com/Ishaanv1905/hindi-mt-stress-test/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
+[![Demo: Hugging Face Space](https://img.shields.io/badge/demo-Hugging%20Face%20Space-yellow.svg)](https://huggingface.co/spaces/ish05/hindi-mt-stress-test)
 
 Behavioural stress tests and benchmarks for English→Hindi machine translation: dedicated
 translation models, small open LLMs and a Transformer trained from scratch, tested on the errors
 a Hindi reader actually notices.
+
+I built it as a learning project: to understand the Transformer by implementing and training one
+from scratch, and to learn how to compare translation systems fairly and test them for specific
+errors rather than by one score.
 
 ![Stress-suite pass rate by category and system](results/plots/stress_heatmap.png)
 
@@ -240,10 +245,14 @@ The weights are on Hugging Face as
 (a free ZeroGPU Space: it sleeps when idle, so the first visit can take a few minutes to wake,
 and a daily GPU quota applies).
 
+![The Translate tab: four systems translate the same sentence](docs/demo-translate.png)
+
 - **Translate:** the scratch Transformer, NLLB-200 600M and 1.3B, and Gemma 3 1B (the best
   LLM here) side by side. The other LLMs, and IndicTrans2, which needs an older transformers
   than Gradio allows, appear only in the next tab.
 - **Stress tests:** pick any case and see every system's saved output, pass or fail, and why.
+
+![The Stress tests tab: every system's output for a Hinglish case, with pass or fail and why](docs/demo-stress-tests.png)
 
 Run it locally with `pip install -e ".[models,demo]"` and `python app/app.py` (on a CPU it
 offers only the scratch Transformer and NLLB-200 600M).
@@ -299,6 +308,7 @@ src/hindimt/
 stress_tests/       the 126 cases, one YAML file per category
 results/            committed results JSON, summary and plots
 app/app.py          Gradio demo
+docs/               README screenshots
 notebooks/          Kaggle/Colab GPU runs and scratch training
 scripts/            dataset download, Space deployment
 tests/              pytest suite (fakes stand in for every model)

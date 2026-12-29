@@ -24,6 +24,9 @@ venv/
 *.pt
 # Per-sentence corpus outputs: derived from CC BY-NC test data
 results/corpus/outputs/
+# Local downloads: Kaggle result zips and raw screenshots
+/*.zip
+/SCREENSHOTS/
 
 # Editors and OS
 .vscode/
