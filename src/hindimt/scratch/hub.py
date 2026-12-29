@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 LICENSE = "cc-by-nc-4.0"
-REPO_URL = "https://github.com/Ishaanv1905/hindi-mt-stress-test"
+REPO_URL = "https://github.com/Ishaanv1905/hindi-mt-lab"
 
 
 def model_card(config: dict[str, Any]) -> str:

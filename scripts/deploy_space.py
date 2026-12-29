@@ -1,7 +1,7 @@
 """Deploy the Gradio demo to a Hugging Face ZeroGPU Space.
 
 Usage (after ``hf auth login`` with a write token, and after pushing the commit to GitHub):
-    python scripts/deploy_space.py --space your-username/hindi-mt-stress-test
+    python scripts/deploy_space.py --space your-username/hindi-mt-lab
 
 The Space runs on ZeroGPU: free accounts (verified email, older than 30 days) can host two
 ZeroGPU Spaces, while Gradio Spaces on plain CPU need a paid plan. The Space gets ``app/app.py``
@@ -19,11 +19,11 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_URL = "https://github.com/Ishaanv1905/hindi-mt-stress-test"
+REPO_URL = "https://github.com/Ishaanv1905/hindi-mt-lab"
 GRADIO_VERSION = "6.34.0"
 
 SPACE_README = """---
-title: English→Hindi MT stress test
+title: Hindi MT Lab
 emoji: 🔤
 colorFrom: indigo
 colorTo: blue
@@ -35,7 +35,7 @@ license: mit
 short_description: Where do English→Hindi translation systems fail?
 ---
 
-Demo for [hindi-mt-stress-test]({repo}) at commit `{commit}`: translate with the
+Demo for [hindi-mt-lab]({repo}) at commit `{commit}`: translate with the
 from-scratch Transformer, NLLB-200 and Gemma 3 side by side, and browse every system's saved
 stress-test outputs.
 
@@ -79,7 +79,7 @@ def stage(directory: Path, commit: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--space", required=True, help="e.g. your-username/hindi-mt-stress-test")
+    parser.add_argument("--space", required=True, help="e.g. your-username/hindi-mt-lab")
     args = parser.parse_args()
 
     from huggingface_hub import HfApi

@@ -1,9 +1,9 @@
-# hindi-mt-stress-test
+# hindi-mt-lab
 
-[![CI](https://github.com/Ishaanv1905/hindi-mt-stress-test/actions/workflows/ci.yml/badge.svg)](https://github.com/Ishaanv1905/hindi-mt-stress-test/actions/workflows/ci.yml)
+[![CI](https://github.com/Ishaanv1905/hindi-mt-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Ishaanv1905/hindi-mt-lab/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
-[![Demo: Hugging Face Space](https://img.shields.io/badge/demo-Hugging%20Face%20Space-yellow.svg)](https://huggingface.co/spaces/ish05/hindi-mt-stress-test)
+[![Demo: Hugging Face Space](https://img.shields.io/badge/demo-Hugging%20Face%20Space-yellow.svg)](https://huggingface.co/spaces/ish05/hindi-mt-lab)
 
 Behavioural stress tests and benchmarks for English→Hindi machine translation: dedicated
 translation models, small open LLMs and a Transformer trained from scratch, tested on the errors
@@ -241,7 +241,7 @@ The weights are on Hugging Face as
 
 ## Demo
 
-**Live:** [huggingface.co/spaces/ish05/hindi-mt-stress-test](https://huggingface.co/spaces/ish05/hindi-mt-stress-test)
+**Live:** [huggingface.co/spaces/ish05/hindi-mt-lab](https://huggingface.co/spaces/ish05/hindi-mt-lab)
 (a free ZeroGPU Space: it sleeps when idle, so the first visit can take a few minutes to wake,
 and a daily GPU quota applies).
 
@@ -263,8 +263,8 @@ Requires Python 3.10+. Models download from the Hugging Face Hub on first use; t
 (Gemma 3, Llama 3.2, IndicTrans2) need their licence accepted and `HF_TOKEN` set.
 
 ```bash
-git clone https://github.com/Ishaanv1905/hindi-mt-stress-test.git
-cd hindi-mt-stress-test
+git clone https://github.com/Ishaanv1905/hindi-mt-lab.git
+cd hindi-mt-lab
 python -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -e ".[models,data,plots]"

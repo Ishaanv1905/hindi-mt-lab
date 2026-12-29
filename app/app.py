@@ -31,7 +31,7 @@ else:
 HERE = Path(__file__).resolve().parent
 # In the repository the data sits one level up; on the Space it sits next to this file.
 ROOT = HERE if (HERE / "stress_tests").is_dir() else HERE.parent
-REPO_URL = "https://github.com/Ishaanv1905/hindi-mt-stress-test"
+REPO_URL = "https://github.com/Ishaanv1905/hindi-mt-lab"
 
 EXAMPLES = [
     "The doctor said that she will come tomorrow.",
@@ -69,9 +69,9 @@ def show_case(case_id: str | None):
     return explorer.case_markdown(case_id), explorer.case_rows(case_id)
 
 
-with gr.Blocks(title="English→Hindi MT stress test") as demo:
+with gr.Blocks(title="Hindi MT Lab") as demo:
     gr.Markdown(
-        "# English→Hindi translation stress test\n"
+        "# Hindi MT Lab: English→Hindi translation\n"
         "Compare dedicated translation models with a Transformer trained from scratch, and see "
         f"where each system fails on 126 targeted test cases. Code and results: [{REPO_URL}]"
         f"({REPO_URL})."
