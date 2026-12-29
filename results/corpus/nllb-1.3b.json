@@ -1,0 +1,80 @@
+{
+  "label": "nllb-1.3b",
+  "schema": 1,
+  "kind": "corpus",
+  "system": "nllb-1.3b",
+  "config": {
+    "system": "nllb-1.3b",
+    "model": "facebook/nllb-200-distilled-1.3B",
+    "revision": "7be3e24664b38ce1cac29b8aeed6911aa0cf0576",
+    "src_lang": "eng_Latn",
+    "tgt_lang": "hin_Deva",
+    "decoding": {
+      "strategy": "greedy",
+      "max_new_tokens": 256,
+      "num_beams": 1
+    },
+    "max_input_tokens": 256,
+    "device": "cuda",
+    "dtype": "bfloat16"
+  },
+  "data": {
+    "dataset": "iitb-test",
+    "sentences": 500,
+    "limit": 500,
+    "sample_seed": 42,
+    "fingerprint": "683709d959c4e8dc"
+  },
+  "metrics": {
+    "bleu": {
+      "score": 23.142813703365377,
+      "ci_low": 21.697083274849376,
+      "ci_high": 24.621778177639133
+    },
+    "chrf": {
+      "score": 50.66487574587046,
+      "ci_low": 49.53467220629783,
+      "ci_high": 51.88435678690452
+    },
+    "chrf++": {
+      "score": 48.656553331929246,
+      "ci_low": 47.4761236633756,
+      "ci_high": 49.87095511046863
+    }
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 42,
+    "confidence": 0.95
+  },
+  "signatures": {
+    "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0",
+    "chrf++": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+  },
+  "meta": {
+    "hindimt_version": "0.1.0",
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "packages": {
+      "pyyaml": "6.0.3",
+      "sacrebleu": "2.6.0",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "sentencepiece": "0.2.2"
+    },
+    "created_utc": "2026-12-29T09:39:38+00:00",
+    "batch_size": 16,
+    "translated_sentences": 500,
+    "translation_seconds": 94.979,
+    "sentences_per_second": 5.26,
+    "num_parameters": 1370638336,
+    "truncated_inputs": 0,
+    "capped_outputs": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 500
+    },
+    "elapsed_seconds": 94.995
+  }
+}

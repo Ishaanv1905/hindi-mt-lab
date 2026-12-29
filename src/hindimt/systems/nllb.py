@@ -26,6 +26,7 @@ NLLB_MODELS = {
 # the latest commit, and the commit actually used is still recorded with the results.
 PINNED_REVISIONS = {
     "facebook/nllb-200-distilled-600M": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+    "facebook/nllb-200-distilled-1.3B": "7be3e24664b38ce1cac29b8aeed6911aa0cf0576",
 }
 
 
