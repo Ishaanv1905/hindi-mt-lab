@@ -2,8 +2,8 @@
 
 Two parts:
 
-* :class:`ModelPool` translates new text with the systems small enough for a free CPU Space,
-  loading each one the first time it is needed.
+* :class:`ModelPool` translates new text with the systems that fit the hardware (see
+  :func:`demo_systems`), loading each one the first time it is needed.
 * :class:`StressExplorer` shows the saved stress-suite results of every system, including the
   GPU-only LLMs, case by case.
 """
@@ -33,18 +33,39 @@ class DemoSystem:
     note: str
 
 
-# Systems that run on a free CPU Space. The chat LLMs need a GPU to be usable, and IndicTrans2
-# needs transformers 4.x while Gradio 6 needs huggingface_hub 1.x (which transformers 4.x
-# rejects), so the demo shows their saved stress-test outputs instead (see StressExplorer).
-DEMO_SYSTEMS = (
-    DemoSystem(
-        "Scratch Transformer (61M, this project)",
-        "scratch-transformer",
-        {"source": SCRATCH_REPO, "device": "cpu"},
-        "trained from scratch on the IITB corpus",
-    ),
-    DemoSystem("NLLB-200 600M (Meta)", "nllb-600m", {"device": "cpu"}, "dedicated MT model"),
-)
+def demo_systems(device: str = "cpu") -> tuple[DemoSystem, ...]:
+    """The systems the demo translates with on ``device``.
+
+    On a CPU, only the scratch Transformer and NLLB-200 600M are quick enough. On a GPU (the
+    ZeroGPU Space) the larger NLLB and the best chat LLM join them. IndicTrans2 is never live:
+    it needs transformers 4.x, while Gradio 6 needs huggingface_hub 1.x, which transformers 4.x
+    rejects. The demo shows every system's saved stress-test outputs instead (StressExplorer).
+    """
+    systems = [
+        DemoSystem(
+            "Scratch Transformer (61M, this project)",
+            "scratch-transformer",
+            {"source": SCRATCH_REPO, "device": device},
+            "trained from scratch on the IITB corpus",
+        ),
+        DemoSystem("NLLB-200 600M (Meta)", "nllb-600m", {"device": device}, "dedicated MT model"),
+    ]
+    if device != "cpu":
+        systems += [
+            DemoSystem(
+                "NLLB-200 1.3B (Meta)", "nllb-1.3b", {"device": device}, "dedicated MT model"
+            ),
+            DemoSystem(
+                "Gemma 3 1B (Google, basic prompt)",
+                "gemma3-1b",
+                {"prompt": "basic", "device": device},
+                "chat LLM; gated, needs an HF_TOKEN secret",
+            ),
+        ]
+    return tuple(systems)
+
+
+DEMO_SYSTEMS = demo_systems("cpu")
 
 
 class ModelPool:

@@ -5,7 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from hindimt.demo import DEMO_SYSTEMS, ModelPool, StressExplorer, describe_check
+from hindimt.demo import (
+    DEMO_SYSTEMS,
+    ModelPool,
+    StressExplorer,
+    demo_systems,
+    describe_check,
+)
 from hindimt.suite import build_results, load_cases, run_suite
 from hindimt.systems import available_systems
 from hindimt.systems.echo import TableTranslator
@@ -16,6 +22,10 @@ ROOT = Path(__file__).resolve().parent.parent
 def test_demo_systems_are_registered():
     names = {spec.name for spec in available_systems()}
     assert {s.system for s in DEMO_SYSTEMS} <= names
+    gpu = demo_systems("cuda")
+    assert {s.system for s in gpu} <= names
+    assert len(gpu) > len(DEMO_SYSTEMS)
+    assert all(s.options["device"] == "cuda" for s in gpu)
 
 
 class Upper:
