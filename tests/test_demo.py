@@ -110,6 +110,10 @@ def test_explorer_lists_cases_and_outputs(explorer):
     assert [r[0] for r in rows] == ["good", "echo"]  # best system first
     assert rows[0][2] == "pass" and rows[1][2] == "FAIL"
     assert rows[1][3]  # the reason is shown
+    for case in cases:  # each reason appears once, even when several checks give it
+        for row in explorer.case_rows(case.id):
+            reasons = row[3].split("; ")
+            assert len(reasons) == len(set(reasons)), (case.id, row)
     text = explorer.case_markdown("gender-01f")
     assert "The doctor said that she will come tomorrow." in text
     assert "gender-01m" in text  # its pair

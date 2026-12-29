@@ -196,7 +196,8 @@ class StressExplorer:
             item = results.get(case_id)
             if item is None:
                 continue
-            failed = [describe_check(c) for c in item["checks"] if not c["passed"]]
+            # Several expected forms can be missing at once; say so once.
+            failed = dict.fromkeys(describe_check(c) for c in item["checks"] if not c["passed"])
             rows.append(
                 [label, item["output"], "pass" if item["passed"] else "FAIL", "; ".join(failed)]
             )
