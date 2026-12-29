@@ -1,0 +1,81 @@
+{
+  "label": "indictrans2-200m",
+  "schema": 1,
+  "kind": "corpus",
+  "system": "indictrans2-200m",
+  "config": {
+    "system": "indictrans2-200m",
+    "model": "ai4bharat/indictrans2-en-indic-dist-200M",
+    "revision": "2cfd0a20057756d756bf3e53528f492afc52f91a",
+    "src_lang": "eng_Latn",
+    "tgt_lang": "hin_Deva",
+    "decoding": {
+      "strategy": "greedy",
+      "max_new_tokens": 256,
+      "num_beams": 1
+    },
+    "max_input_tokens": 256,
+    "toolkit": "1.1.1",
+    "device": "cuda",
+    "dtype": "bfloat16"
+  },
+  "data": {
+    "dataset": "iitb-test",
+    "sentences": 500,
+    "limit": 500,
+    "sample_seed": 42,
+    "fingerprint": "683709d959c4e8dc"
+  },
+  "metrics": {
+    "bleu": {
+      "score": 24.846345011684857,
+      "ci_low": 23.273205555447205,
+      "ci_high": 26.362591663150756
+    },
+    "chrf": {
+      "score": 52.26593820858937,
+      "ci_low": 51.015822984088146,
+      "ci_high": 53.52018020845607
+    },
+    "chrf++": {
+      "score": 50.12522746600131,
+      "ci_low": 48.85129066757059,
+      "ci_high": 51.365600996837536
+    }
+  },
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 42,
+    "confidence": 0.95
+  },
+  "signatures": {
+    "bleu": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0",
+    "chrf++": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+  },
+  "meta": {
+    "hindimt_version": "0.1.0",
+    "python": "3.13.16",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
+    "packages": {
+      "pyyaml": "6.0.3",
+      "sacrebleu": "2.6.0",
+      "torch": "2.11.0+cu130",
+      "transformers": "4.57.6",
+      "sentencepiece": "0.2.2"
+    },
+    "created_utc": "2026-12-29T20:10:38+00:00",
+    "batch_size": 16,
+    "translated_sentences": 500,
+    "translation_seconds": 59.901,
+    "sentences_per_second": 8.35,
+    "num_parameters": 211776512,
+    "truncated_inputs": 0,
+    "capped_outputs": 0,
+    "cache": {
+      "hits": 0,
+      "misses": 500
+    },
+    "elapsed_seconds": 59.918
+  }
+}
