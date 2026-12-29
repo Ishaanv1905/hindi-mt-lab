@@ -50,8 +50,8 @@ sensible length, no repetition loops), and `hindimt validate` proves each case p
   trained on Kaggle and published on Hugging Face.
 - **Generated reporting:** the tables and charts below are written by `hindimt report` from
   the files in `results/`; no number in them is typed by hand.
-- **A demo** that translates with the scratch Transformer and NLLB side by side and lets you
-  browse every system's saved stress-test output.
+- **A demo** that translates with the scratch Transformer, NLLB and Gemma 3 side by side and
+  lets you browse every system's saved stress-test output.
 
 ## Key findings
 
@@ -225,14 +225,16 @@ The weights are on Hugging Face as
 ## Demo
 
 **Live:** [huggingface.co/spaces/ish05/hindi-mt-stress-test](https://huggingface.co/spaces/ish05/hindi-mt-stress-test)
-(a free CPU Space: the first request loads the models).
+(a free ZeroGPU Space: it sleeps when idle, so the first visit can take a few minutes to wake,
+and a daily GPU quota applies).
 
-- **Translate:** the scratch Transformer and NLLB-200 600M side by side. The LLMs need a GPU
-  and IndicTrans2 needs an older transformers than Gradio allows, so they appear only in the
-  next tab.
+- **Translate:** the scratch Transformer, NLLB-200 600M and 1.3B, and Gemma 3 1B (the best
+  LLM here) side by side. The other LLMs, and IndicTrans2, which needs an older transformers
+  than Gradio allows, appear only in the next tab.
 - **Stress tests:** pick any case and see every system's saved output, pass or fail, and why.
 
-Run it locally with `pip install -e ".[models,demo]"` and `python app/app.py`.
+Run it locally with `pip install -e ".[models,demo]"` and `python app/app.py` (on a CPU it
+offers only the scratch Transformer and NLLB-200 600M).
 
 ## Getting started
 
