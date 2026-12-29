@@ -13,23 +13,23 @@ Unless a section says otherwise, every system decodes *greedily* (it always take
 
 ## 1. The systems
 
-- **Translation models** are trained only to translate between languages.
-- **Chat LLMs** are small general-purpose assistants (much smaller cousins of ChatGPT). They translate when a prompt asks them to.
-- **The scratch Transformer** is the translation model built and trained in this project.
+- **Dedicated MT** models are encoder–decoder Transformers trained only to translate.
+- **Instruction-tuned LLMs** are small general-purpose chat models (decoder-only Transformers). They translate zero-shot, because the prompt asks them to.
+- **The scratch model** is the encoder–decoder Transformer built and trained in this project.
 
 *Size* is the number of parameters (learned weights), a rough measure of how big a model is. *Results file* is the name of the run's file in `stress/` and `corpus/`.
 
 | System | Type | Made by | Size | Results file |
 |---|---|---|---|---|
-| NLLB-200 1.3B | translation model | Meta | 1.37B | `nllb-1.3b` |
-| IndicTrans2 1B | translation model | AI4Bharat | 1.12B | `indictrans2-1b` |
-| NLLB-200 600M | translation model | Meta | 615M | `nllb-600m` |
-| IndicTrans2 200M | translation model | AI4Bharat | 212M | `indictrans2-200m` |
-| Scratch Transformer | built from scratch here | this project | 61M | `scratch-transformer` |
-| Gemma 3 1B | chat LLM | Google | 1.00B | `gemma3-1b-basic` |
-| Llama 3.2 1B | chat LLM | Meta | 1.24B | `llama3.2-1b-basic` |
-| Qwen2.5 3B | chat LLM | Alibaba | 3.09B | `qwen2.5-3b-basic` |
-| Qwen2.5 1.5B | chat LLM | Alibaba | 1.54B | `qwen2.5-1.5b-basic` |
+| NLLB-200 1.3B | dedicated MT | Meta | 1.37B | `nllb-1.3b` |
+| IndicTrans2 1B | dedicated MT | AI4Bharat | 1.12B | `indictrans2-1b` |
+| NLLB-200 600M | dedicated MT | Meta | 615M | `nllb-600m` |
+| IndicTrans2 200M | dedicated MT | AI4Bharat | 212M | `indictrans2-200m` |
+| Scratch Transformer | scratch model (this project) | this project | 61M | `scratch-transformer` |
+| Gemma 3 1B | instruction-tuned LLM | Google | 1.00B | `gemma3-1b-basic` |
+| Llama 3.2 1B | instruction-tuned LLM | Meta | 1.24B | `llama3.2-1b-basic` |
+| Qwen2.5 3B | instruction-tuned LLM | Alibaba | 3.09B | `qwen2.5-3b-basic` |
+| Qwen2.5 1.5B | instruction-tuned LLM | Alibaba | 1.54B | `qwen2.5-1.5b-basic` |
 
 ## 2. Overview
 
@@ -156,7 +156,7 @@ Two systems whose ranges overlap may still differ reliably: `hindimt compare` ru
 
 ## 7. Experiment: does a detailed prompt help the LLMs?
 
-Each chat LLM ran with two prompts. The **basic** prompt only asks for a Hindi translation. The **guided** prompt adds eight rules that match the test categories: use feminine forms for "she", आप for polite speech, keep names and numbers, translate idioms by meaning, and so on (see `src/hindimt/prompts/`).
+Each LLM ran with two prompts. The **basic** prompt only asks for a Hindi translation. The **guided** prompt adds eight rules that match the test categories: use feminine forms for "she", आप for polite speech, keep names and numbers, translate idioms by meaning, and so on (see `src/hindimt/prompts/`).
 
 | Run | Stress tests passed | BLEU |
 |---|---|---|

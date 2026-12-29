@@ -40,7 +40,7 @@ TEXT_PRIMARY, TEXT_SECONDARY, SURFACE, GRID = "#191919", "#666666", "#ffffff", "
 
 # --- what the systems and categories are --------------------------------------------------
 
-MT, LLM, SCRATCH = "translation model", "chat LLM", "built from scratch here"
+MT, LLM, SCRATCH = "dedicated MT", "instruction-tuned LLM", "scratch model (this project)"
 KIND_COLOURS = {MT: SERIES[0], LLM: SERIES[1], SCRATCH: SERIES[2]}
 
 # Registry name -> (display name, kind, made by).
@@ -276,10 +276,11 @@ def headline_table(stress: Sequence[dict[str, Any]], corpus: Sequence[dict[str, 
                 kind,
                 _of(run["summary"]["passed"], run["summary"]["cases"]),
                 _score(c, "bleu"),
+                _score(c, "chrf"),
                 _size(c or run),
             ]
         )
-    return _table(["System", "Type", "Stress tests passed", "BLEU", "Size"], rows)
+    return _table(["System", "Type", "Stress tests passed", "BLEU", "chrF", "Parameters"], rows)
 
 
 def systems_section(
@@ -288,10 +289,11 @@ def systems_section(
     lines = [
         "## 1. The systems",
         "",
-        "- **Translation models** are trained only to translate between languages.",
-        "- **Chat LLMs** are small general-purpose assistants (much smaller cousins of"
-        " ChatGPT). They translate when a prompt asks them to.",
-        "- **The scratch Transformer** is the translation model built and trained in this project.",
+        "- **Dedicated MT** models are encoder–decoder Transformers trained only to translate.",
+        "- **Instruction-tuned LLMs** are small general-purpose chat models (decoder-only"
+        " Transformers). They translate zero-shot, because the prompt asks them to.",
+        "- **The scratch model** is the encoder–decoder Transformer built and trained in this"
+        " project.",
         "",
         "*Size* is the number of parameters (learned weights), a rough measure of how big a"
         " model is. *Results file* is the name of the run's file in `stress/` and `corpus/`.",
@@ -551,7 +553,7 @@ def prompt_section(stress: Sequence[dict[str, Any]], corpus: Sequence[dict[str, 
     lines = [
         "## 7. Experiment: does a detailed prompt help the LLMs?",
         "",
-        "Each chat LLM ran with two prompts. The **basic** prompt only asks for a Hindi"
+        "Each LLM ran with two prompts. The **basic** prompt only asks for a Hindi"
         " translation. The **guided** prompt adds eight rules that match the test categories:"
         ' use feminine forms for "she", आप for polite speech, keep names and numbers, translate'
         " idioms by meaning, and so on (see `src/hindimt/prompts/`).",
@@ -660,10 +662,10 @@ def render_readme_section(
         "",
         f"![Stress tests passed and BLEU score for each system]({image_prefix}{OVERVIEW_CHART})",
         "",
-        "Each row is the system's main run (greedy decoding; the basic prompt for the chat models)."
-        f" [`results/summary.md`]({summary_link}) has every run, the results per test"
-        " category, confidence intervals and the prompt and temperature experiments, each"
-        " explained.",
+        "Each row is a system's main run: greedy decoding and, for the LLMs, the basic prompt."
+        f" BLEU and chrF are on {_n_sentences(corpus)} IIT Bombay test sentences. Per-category"
+        " results, confidence intervals, throughput and the ablations are in"
+        f" [`results/summary.md`]({summary_link}).",
     ]
     return "\n".join(lines) + "\n"
 
