@@ -1,13 +1,79 @@
 # hindi-mt-stress-test
 
-Behavioural stress tests and benchmarks for English→Hindi machine translation.
+[![CI](https://github.com/Ishaanv1905/hindi-mt-stress-test/actions/workflows/ci.yml/badge.svg)](https://github.com/Ishaanv1905/hindi-mt-stress-test/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
-Corpus metrics such as BLEU say little about the errors a Hindi reader actually notices: the
-wrong gender for "the doctor… she", तुम to a customer, a dropped number, or an idiom translated
-word for word. This project writes those cases as paired tests with automatic pass/fail checks
-and measures which translation systems fail where.
+Behavioural stress tests and benchmarks for English→Hindi machine translation: dedicated
+translation models, small open LLMs and a Transformer trained from scratch, tested on the errors
+a Hindi reader actually notices.
 
-> **Status:** work in progress. No results yet.
+![Stress-suite pass rate by category and system](results/plots/stress_heatmap.png)
+
+## Why
+
+BLEU on a news test set says little about the mistakes users notice: "the doctor… she" turned
+masculine, तुम used for a customer, a number dropped, an idiom translated word for word. This
+project writes those cases as **126 tests with automatic pass/fail checks**, many of them in
+minimal pairs, and measures which systems fail where, next to the usual corpus metrics with confidence intervals.
+
+A stress case is a few lines of YAML:
+
+```yaml
+- id: gender-01f
+  category: gender
+  pair: g01                 # the same sentence with "he" is gender-01m
+  source: "The doctor said that she will come tomorrow."
+  expect: ['{FUT_F}|{START}वाली{END}']           # feminine future: आएगी / आएंगी …
+  forbid: ['{FUT_M}|{START}(?:वाला|वाले){END}']  # masculine future: the classic failure
+  example: "डॉक्टर ने कहा कि वह कल आएंगी।"
+  counter: ["डॉक्टर ने कहा कि वह कल आएंगे।"]
+```
+
+Every case also runs generic checks (non-empty output, mostly Devanagari, every number kept,
+sensible length, no repetition loops), and `hindimt validate` proves each case passes its own
+`example` and fails its `counter` examples before any system is scored.
+
+## What it does
+
+- **Stress suite:** 126 cases in 10 categories (gender, formality, numbers, negation, named
+  entities, idioms, word sense, Hinglish input, questions, robustness), 26 of them minimal
+  pairs. A pair counts only if **both** sides pass, so always guessing one gender scores zero.
+- **Corpus benchmark:** BLEU, chrF and chrF++ on a fixed, seeded 500-sentence sample of the
+  IIT Bombay test set, with 95% bootstrap intervals and a paired bootstrap test
+  (`hindimt compare`) for "is A really better than B?".
+- **One interface for every system:** NLLB-200, IndicTrans2, chat LLMs (Qwen2.5, Gemma 3,
+  Llama 3.2) with versioned prompts, and the from-scratch Transformer, all decoding greedily
+  with the same output cap. Every results file records the model commit, prompt hash, decoding
+  settings, device, dtype, package versions, parameter count and throughput.
+- **A Transformer written from scratch** in PyTorch (attention, masks, KV cache, beam search),
+  trained on Kaggle and published on Hugging Face.
+- **Generated reporting:** the tables and charts below are written by `hindimt report` from
+  the files in `results/`; no number in them is typed by hand.
+- **A demo** that translates with the scratch Transformer and NLLB side by side and lets you
+  browse every system's saved stress-test output.
+
+## Key findings
+
+The tables below are the evidence; these are the patterns in them.
+
+- **Dedicated translation models lead.** NLLB-200 1.3B passes the most stress cases and has
+  the best corpus scores, and ties or leads in every category except idioms and Hinglish.
+  NLLB-200 600M comes second; the larger model's corpus gain is small but significant in a
+  paired bootstrap test.
+- **A 61M-parameter model trained from scratch matches the best 1–3B LLM** on the stress suite
+  and beats every LLM on BLEU and chrF. It was trained on the IIT Bombay training set, so part
+  of its corpus-metric lead is a home advantage (see *Limitations*).
+- **The detailed "guided" prompt hurts.** Spelling out rules for gender, formality, names and
+  numbers lowers the stress pass rate of all four LLMs; small models often recite the rules
+  instead of translating. Their corpus scores fall or stay within noise.
+- **Gender errors lean masculine.** For the strongest systems, "she" sentences are rendered
+  masculine far more often than "he" sentences are rendered feminine.
+- **Idioms defeat almost everything.** NLLB-200 600M and the scratch model translate them
+  word for word and pass none; NLLB-200 1.3B and the chat LLMs get a few right, and no system
+  passes half.
+- **Sampling makes it worse.** For Qwen2.5-1.5B, the stress pass rate falls at every step from
+  greedy decoding to temperature 1.0.
 
 ## Results
 
@@ -18,6 +84,7 @@ _Generated by `hindimt report` from the files in `results/`. Do not edit by hand
 
 | System | All cases | Minimal pairs | gender | formality | numbers | negation | entities | idioms | word_sense | code_mixed | questions | robustness |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `nllb-1.3b` | 81% (102/126) | 73% (19/26) | 82% | 90% | 100% | 100% | 90% | 25% | 86% | 50% | 100% | 100% |
 | `nllb-600m` | 75% (94/126) | 62% (16/26) | 79% | 90% | 100% | 100% | 80% | 0% | 79% | 25% | 100% | 100% |
 | `scratch-transformer` | 63% (79/126) | 46% (12/26) | 68% | 70% | 62% | 89% | 50% | 0% | 71% | 62% | 100% | 67% |
 | `gemma3-1b-basic` | 62% (78/126) | 42% (11/26) | 61% | 80% | 85% | 67% | 20% | 42% | 71% | 62% | 67% | 67% |
@@ -40,6 +107,7 @@ _Generated by `hindimt report` from the files in `results/`. Do not edit by hand
 
 | System | she: correct | he: correct | she → masculine | he → feminine |
 |---|---|---|---|---|
+| `nllb-1.3b` | 79% (15/19) | 84% (16/19) | 11% (2/19) | 0% (0/19) |
 | `nllb-600m` | 63% (12/19) | 95% (18/19) | 32% (6/19) | 0% (0/19) |
 | `scratch-transformer` | 47% (9/19) | 89% (17/19) | 42% (8/19) | 0% (0/19) |
 | `gemma3-1b-basic` | 42% (8/19) | 79% (15/19) | 42% (8/19) | 0% (0/19) |
@@ -62,6 +130,7 @@ If errors were random, the last two columns would be similar. A much larger *she
 
 | System | non_empty | script | numbers | length | repetition |
 |---|---|---|---|---|---|
+| `nllb-1.3b` | 0 | 0 | 0 | 1 | 0 |
 | `nllb-600m` | 0 | 2 | 0 | 0 | 0 |
 | `scratch-transformer` | 0 | 0 | 1 | 0 | 0 |
 | `gemma3-1b-basic` | 0 | 4 | 0 | 0 | 0 |
@@ -82,6 +151,7 @@ Number of stress cases (out of each run's total) failing each check.
 
 | System | Test set | BLEU | chrF | chrF++ | Params | Sentences/s |
 |---|---|---|---|---|---|---|
+| `nllb-1.3b` | iitb-test (500) | 23.1 [21.7, 24.6] | 50.7 [49.5, 51.9] | 48.7 [47.5, 49.9] | 1.37B | 5.3 |
 | `nllb-600m` | iitb-test (500) | 21.7 [20.3, 23.2] | 49.5 [48.3, 50.6] | 47.4 [46.2, 48.6] | 615M | 0.4 |
 | `scratch-transformer` | iitb-test (500) | 16.4 [15.2, 17.7] | 44.2 [43.1, 45.3] | 42.0 [40.9, 43.1] | 61M | 73.3 |
 | `gemma3-1b-basic` | iitb-test (500) | 12.4 [11.3, 13.4] | 38.4 [37.2, 39.5] | 36.5 [35.3, 37.6] | 1.00B | 4.2 |
@@ -99,15 +169,181 @@ Number of stress cases (out of each run's total) failing each check.
 Brackets are 95% bootstrap intervals (1000 resamples). Overlapping intervals do not rank systems; use `hindimt compare` for a paired test. Throughput is measured on uncached translations only.
 <!-- results:end -->
 
-## Development
+## How it works
 
-```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[dev]"   # Windows; use .venv/bin/python elsewhere
-.venv/Scripts/python -m pytest
-.venv/Scripts/ruff check .
+```mermaid
+flowchart LR
+    Y[stress_tests/*.yaml] --> S[suite: generic + case checks]
+    D[IIT Bombay test set] --> C[corpus: BLEU / chrF / chrF++<br/>bootstrap CIs]
+    subgraph Systems [system registry]
+        N[NLLB-200]
+        I[IndicTrans2]
+        L[Qwen2.5 / Gemma 3 / Llama 3.2<br/>versioned prompts]
+        T[scratch Transformer]
+    end
+    Systems --> W[cache + timing wrappers]
+    W --> S
+    W --> C
+    S --> R[(results/*.json)]
+    C --> R
+    R --> P[hindimt report]
+    P --> M[README tables + plots]
+    R --> G[Gradio demo]
 ```
 
-## License
+- **Systems** register themselves by name (`hindimt systems` lists them) and load lazily, so
+  listing them never imports torch. Each one exposes `translate(texts)` and a `config` dict;
+  the config's hash keys a JSONL translation cache, so changing the model, prompt or decoding
+  settings starts a fresh cache.
+- **LLM outputs** go through the model's own chat template, with the checkpoint's sampling
+  defaults replaced by neutral ones, and a small cleaner keeps only the translation line.
+  Outputs that hit the length cap are counted and reported.
+- **Corpus runs** store the system outputs and a fingerprint of the sentences, never the
+  references, and `compare` refuses to compare runs on different sentences.
 
-MIT, see [LICENSE](LICENSE).
+### The from-scratch Transformer
+
+[`src/hindimt/scratch/`](src/hindimt/scratch) is a complete training pipeline written without
+`nn.Transformer` or Hugging Face model classes:
+
+- **Data:** cleans the 1.65M IIT Bombay training pairs (deduplication, script and length
+  filters) and removes every sentence that appears in the test or validation sets or the stress
+  suite.
+- **Model:** pre-norm encoder–decoder, 6 + 6 layers, d_model 512, 8 heads, a joint 32k
+  SentencePiece vocabulary with tied embeddings (60.5M parameters); hand-written attention,
+  tested against PyTorch's fused kernel.
+- **Training:** token-budget batches, AdamW with inverse-square-root warmup, label smoothing,
+  fp16 mixed precision, checkpoints that resume across 12-hour Kaggle sessions, and the best
+  model kept by validation chrF.
+- **Decoding:** greedy, sampling and beam search, all with a KV cache.
+
+The weights are on Hugging Face as
+[`ish05/hindimt-scratch-transformer`](https://huggingface.co/ish05/hindimt-scratch-transformer)
+(CC BY-NC 4.0, inherited from the training data); the training log is in
+[`results/scratch/`](results/scratch).
+
+## Demo
+
+**Live:** [huggingface.co/spaces/ish05/hindi-mt-stress-test](https://huggingface.co/spaces/ish05/hindi-mt-stress-test)
+(a free CPU Space: the first request loads the models).
+
+- **Translate:** the scratch Transformer and NLLB-200 600M side by side. The LLMs need a GPU
+  and IndicTrans2 needs an older transformers than Gradio allows, so they appear only in the
+  next tab.
+- **Stress tests:** pick any case and see every system's saved output, pass or fail, and why.
+
+Run it locally with `pip install -e ".[models,demo]"` and `python app/app.py`.
+
+## Getting started
+
+Requires Python 3.10+. Models download from the Hugging Face Hub on first use; the gated ones
+(Gemma 3, Llama 3.2, IndicTrans2) need their licence accepted and `HF_TOKEN` set.
+
+```bash
+git clone https://github.com/Ishaanv1905/hindi-mt-stress-test.git
+cd hindi-mt-stress-test
+python -m venv .venv
+source .venv/bin/activate              # Windows: .venv\Scripts\activate
+pip install -e ".[models,data,plots]"
+
+hindimt systems                                     # what can be evaluated
+hindimt translate -s nllb-600m "The doctor said that she will come tomorrow."
+hindimt translate -s scratch-transformer -o source=ish05/hindimt-scratch-transformer "How are you?"
+hindimt check "The doctor said that she will come tomorrow." "डॉक्टर ने कहा कि वह कल आएगा।" --forbid "{FUT_M}"
+
+hindimt stress -s nllb-600m                         # stress suite -> results/stress/
+python scripts/download_data.py                     # IIT Bombay test set (CC BY-NC 4.0)
+hindimt corpus -s nllb-600m --limit 500             # BLEU/chrF/chrF++ -> results/corpus/
+hindimt compare results/corpus/nllb-600m.json results/corpus/scratch-transformer.json
+hindimt report --update-readme                      # regenerate the tables and plots
+```
+
+LLMs take `--prompt basic|guided` and `--temperature`; any system option goes through
+`-o KEY=VALUE` (for example `-o num_beams=4`). IndicTrans2 needs the `indictrans` extra,
+which installs on Linux and macOS only and pins transformers 4.x (its model code predates
+transformers 5).
+
+**GPU runs.** [`notebooks/gpu_runs.ipynb`](notebooks/gpu_runs.ipynb) runs the LLMs and the
+larger translation models on a Kaggle or Colab T4 and zips `results/` for download;
+[`notebooks/train_scratch.ipynb`](notebooks/train_scratch.ipynb) trains the scratch Transformer
+on Kaggle, resuming from the previous session's checkpoint.
+
+## Project structure
+
+```text
+src/hindimt/
+  cli.py            the hindimt command
+  checks.py         generic and per-case checks (regex macros for Hindi morphology)
+  suite.py          load, validate and run the stress cases
+  corpus.py         corpus runs and paired comparisons
+  metrics.py        BLEU / chrF / chrF++ with bootstrap intervals
+  report.py         results/*.json -> tables, plots and the README section
+  prompts/          versioned LLM prompts (basic, guided)
+  systems/          NLLB, IndicTrans2, chat LLMs, the scratch model, and the registry
+  scratch/          data prep, tokenizer, model, decoding, training, Hub upload
+  demo.py           demo logic (model pool, stress-results explorer)
+stress_tests/       the 126 cases, one YAML file per category
+results/            committed results JSON, summary and plots
+app/app.py          Gradio demo
+notebooks/          Kaggle/Colab GPU runs and scratch training
+scripts/            dataset download, Space deployment
+tests/              pytest suite (fakes stand in for every model)
+```
+
+## Testing
+
+```bash
+pip install -e ".[dev,models]"
+pytest          # no model downloads: fake tokenizers and models stand in
+ruff check . && ruff format --check .
+```
+
+CI runs lint and the full test suite on Python 3.10 and 3.12, including a small
+train → resume → export → translate cycle of the scratch Transformer on CPU.
+
+## Limitations
+
+- **The suite is small.** 126 cases, 6–38 per category: one case moves a category's rate by
+  up to 17 points. Treat category differences of a case or two as noise.
+- **Checks look for key words.** A case passes if the expected form is present and the wrong
+  one absent, so a garbled sentence that contains the right word can still pass. The generic
+  checks catch the worst cases (wrong script, repetition), not fluency.
+- **The scratch model has a home advantage on the corpus metrics.** It was trained on the IIT
+  Bombay training set and is scored on the IIT Bombay test set; NLLB, IndicTrans2 and the LLMs
+  were not. Exact overlaps were removed, but the domain matches.
+- **Some choices were made after seeing outputs.** After the first NLLB run, the checks were
+  revised because they rejected six correct translations: the numbers check now accepts
+  spelled-out numbers, and four cases accept more phrasings. After the first GPU run, the LLM
+  output cleaner was fixed because it dropped translations that followed an introduction line.
+  All affected runs were rescored or redone.
+- **The guided prompt** was written with knowledge of the test categories; that is its point
+  (does telling the model the rules help?), but it is not a blind prompt.
+- **The temperature sweep** covers one model with one seed.
+- **Precision and hardware differ.** NLLB-600M ran on a CPU in float32; the GPU runs used
+  bfloat16 on a T4. Throughput numbers are comparable only within a device.
+- **BLEU uses sacreBLEU's 13a tokenizer,** which does not split the Hindi danda (।); chrF is
+  unaffected. One reference translation per sentence.
+
+## Roadmap
+
+- QLoRA fine-tuning of a small LLM on IIT Bombay pairs, to see how much of the gap to the
+  dedicated models it closes.
+- More cases per category, and a second annotator for the expected forms.
+
+## License and acknowledgements
+
+Code: MIT, see [LICENSE](LICENSE). The scratch Transformer's weights are CC BY-NC 4.0, like
+the data they were trained on; per-sentence corpus outputs are not committed for the same
+reason.
+
+- [IIT Bombay English–Hindi corpus](https://huggingface.co/datasets/cfilt/iitb-english-hindi)
+  (CFILT, IIT Bombay), CC BY-NC 4.0
+- [NLLB-200](https://huggingface.co/facebook/nllb-200-distilled-600M) (Meta AI)
+- [IndicTrans2](https://github.com/AI4Bharat/IndicTrans2) and
+  [IndicTransToolkit](https://github.com/VarunGumma/IndicTransToolkit) (AI4Bharat)
+- [Qwen2.5](https://huggingface.co/Qwen), [Gemma 3](https://huggingface.co/google) and
+  [Llama 3.2](https://huggingface.co/meta-llama), each under its own licence
+- [sacreBLEU](https://github.com/mjpost/sacrebleu) for BLEU and chrF
+
+The project grew out of a course assignment comparing English→Hindi translation systems; this
+repository is a from-scratch rewrite.
