@@ -33,16 +33,14 @@ license: mit
 short_description: Where do English→Hindi translation systems fail?
 ---
 
-Demo for [hindi-mt-stress-test]({repo}) at commit `{commit}`: translate with three systems side
-by side, and browse every system's saved stress-test outputs.
-
-IndicTrans2 is a gated model: add a Space secret `HF_TOKEN` (a read token from an account that
-has accepted its licence) for it to load.
+Demo for [hindi-mt-stress-test]({repo}) at commit `{commit}`: translate with the
+from-scratch Transformer and NLLB-200 side by side, and browse every system's saved stress-test
+outputs.
 """
 
 REQUIREMENTS = """--extra-index-url https://download.pytorch.org/whl/cpu
 torch
-hindimt[models,indictrans] @ git+{repo}@{commit}
+hindimt[models] @ git+{repo}@{commit}
 """
 
 

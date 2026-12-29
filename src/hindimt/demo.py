@@ -33,8 +33,9 @@ class DemoSystem:
     note: str
 
 
-# Systems that run on a free CPU Space. The chat LLMs need a GPU to be usable, so the demo shows
-# their saved stress-test outputs instead (see StressExplorer).
+# Systems that run on a free CPU Space. The chat LLMs need a GPU to be usable, and IndicTrans2
+# needs transformers 4.x while Gradio 6 needs huggingface_hub 1.x (which transformers 4.x
+# rejects), so the demo shows their saved stress-test outputs instead (see StressExplorer).
 DEMO_SYSTEMS = (
     DemoSystem(
         "Scratch Transformer (61M, this project)",
@@ -43,12 +44,6 @@ DEMO_SYSTEMS = (
         "trained from scratch on the IITB corpus",
     ),
     DemoSystem("NLLB-200 600M (Meta)", "nllb-600m", {"device": "cpu"}, "dedicated MT model"),
-    DemoSystem(
-        "IndicTrans2 200M (AI4Bharat)",
-        "indictrans2-200m",
-        {"device": "cpu"},
-        "dedicated En→Indic MT model",
-    ),
 )
 
 

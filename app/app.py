@@ -1,4 +1,4 @@
-"""Gradio demo: translate with three systems side by side, and browse the stress-test results.
+"""Gradio demo: translate with two systems side by side, and browse the stress-test results.
 
 Run locally:   pip install -e ".[models,demo]"  then  python app/app.py
 On a Space:    deployed by scripts/deploy_space.py (this file becomes the Space's app.py).
@@ -62,8 +62,9 @@ with gr.Blocks(title="English→Hindi MT stress test") as demo:
     with gr.Tab("Translate"):
         gr.Markdown(
             "These run on a free CPU, so each model loads on first use (up to a minute) and "
-            "translates in a few seconds. The chat LLMs need a GPU: see their saved outputs in "
-            "the *Stress tests* tab. Decoding is greedy for every system, as in the results."
+            "translates in a few seconds. The LLMs and IndicTrans2 can't run here: see their "
+            "saved outputs in the *Stress tests* tab. Decoding is greedy for every system, as "
+            "in the results."
         )
         text = gr.Textbox(
             label="English",
