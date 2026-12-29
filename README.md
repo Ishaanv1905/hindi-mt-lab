@@ -57,10 +57,13 @@ sensible length, no repetition loops), and `hindimt validate` proves each case p
 
 The tables below are the evidence; these are the patterns in them.
 
-- **Dedicated translation models lead.** NLLB-200 1.3B passes the most stress cases and has
-  the best corpus scores, and ties or leads in every category except idioms and Hinglish.
-  NLLB-200 600M comes second; the larger model's corpus gain is small but significant in a
-  paired bootstrap test.
+- **Dedicated translation models lead, but the two kinds of test disagree on which one.**
+  IndicTrans2 has the best corpus scores: both sizes beat NLLB-200 1.3B by 1.7–1.9 BLEU,
+  significant in a paired bootstrap test, and the distilled 200M model is statistically level
+  with the 1B one. On the stress suite NLLB-200 1.3B passes the most cases (102/126, against
+  95 for IndicTrans2-1B) and ties or leads in every category except idioms (Gemma 3 leads),
+  word sense and Hinglish (IndicTrans2 leads; the 1B model passes 7 of 8 Hinglish cases).
+  IndicTrans2's corpus lead may be partly home advantage (see *Limitations*).
 - **A 61M-parameter model trained from scratch matches the best 1–3B LLM** on the stress suite
   and beats every LLM on BLEU and chrF. It was trained on the IIT Bombay training set, so part
   of its corpus-metric lead is a home advantage (see *Limitations*).
@@ -69,9 +72,10 @@ The tables below are the evidence; these are the patterns in them.
   instead of translating. Their corpus scores fall or stay within noise.
 - **Gender errors lean masculine.** For the strongest systems, "she" sentences are rendered
   masculine far more often than "he" sentences are rendered feminine.
-- **Idioms defeat almost everything.** NLLB-200 600M and the scratch model translate them
-  word for word and pass none; NLLB-200 1.3B and the chat LLMs get a few right, and no system
-  passes half.
+- **Idioms defeat almost everything.** NLLB-200 600M, both IndicTrans2 models and the scratch
+  model translate them word for word ("It is raining cats and dogs" → बिल्लियों और कुत्तों की
+  बारिश) and pass none; NLLB-200 1.3B and the chat LLMs get a few right, and no system passes
+  half.
 - **Sampling makes it worse.** For Qwen2.5-1.5B, the stress pass rate falls at every step from
   greedy decoding to temperature 1.0.
 
@@ -318,9 +322,11 @@ train → resume → export → translate cycle of the scratch Transformer on CP
 - **Checks look for key words.** A case passes if the expected form is present and the wrong
   one absent, so a garbled sentence that contains the right word can still pass. The generic
   checks catch the worst cases (wrong script, repetition), not fluency.
-- **The scratch model has a home advantage on the corpus metrics.** It was trained on the IIT
-  Bombay training set and is scored on the IIT Bombay test set; NLLB, IndicTrans2 and the LLMs
-  were not. Exact overlaps were removed, but the domain matches.
+- **Some systems have a home advantage on the corpus metrics.** The scratch model was trained
+  on the IIT Bombay training set and is scored on the IIT Bombay test set; exact overlaps were
+  removed, but the domain matches. IndicTrans2 probably shares part of this advantage: its
+  training data (BPCC) builds on Samanantar, which includes the IIT Bombay corpus. I have not
+  checked whether NLLB's or the LLMs' training data includes it.
 - **Some choices were made after seeing outputs.** After the first NLLB run, the checks were
   revised because they rejected six correct translations: the numbers check now accepts
   spelled-out numbers, and four cases accept more phrasings. After the first GPU run, the LLM
@@ -329,6 +335,10 @@ train → resume → export → translate cycle of the scratch Transformer on CP
 - **The guided prompt** was written with knowledge of the test categories; that is its point
   (does telling the model the rules help?), but it is not a blind prompt.
 - **The temperature sweep** covers one model with one seed.
+- **IndicTrans2 ran without the KV cache.** Its checkpoint code needs transformers 4.x and
+  crashes there when generation reuses past keys and values, so it decodes with
+  `use_cache=False`. The cache only speeds decoding up, so the translations should be
+  unaffected, but its throughput is lower than it could be.
 - **Precision and hardware differ.** NLLB-600M ran on a CPU in float32; the GPU runs used
   bfloat16 on a T4. Throughput numbers are comparable only within a device.
 - **BLEU uses sacreBLEU's 13a tokenizer,** which does not split the Hindi danda (।); chrF is
